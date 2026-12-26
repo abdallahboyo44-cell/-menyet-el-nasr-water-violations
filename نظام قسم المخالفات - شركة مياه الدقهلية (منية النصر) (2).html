@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قسم المخالفات - شركة مياه الشرب والصرف الصحي بالدقهلية | منية النصر</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- html2pdf.js for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        water: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0284c7;
+            border-radius: 4px;
+        }
+
+        .a4-paper {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 0 auto;
+            padding: 15mm;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            color: #1e293b;
+            position: relative;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 10mm;
+                box-shadow: none !important;
+                background: white !important;
+            }
+            .no-print, .designer-credit {
+                display: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- =================================================================== -->
+    <!-- UNIFIED LOGIN PAGE (صفحة الدخول الموحدة)                            -->
+    <!-- =================================================================== -->
+    <section id="login-page" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-water-900 via-water-800 to-cyan-800 no-print">
+        <div class="flex-grow flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 fade-in">
+                <!-- Login Header with Dynamic Logo -->
+                <div class="bg-gradient-to-l from-water-800 to-water-700 p-6 text-center text-white relative">
+                    <div class="w-24 h-24 mx-auto bg-white p-1.5 rounded-2xl shadow-lg border-2 border-gold-400 flex items-center justify-center mb-3 company-logo-container overflow-hidden">
+                        <!-- Dynamic logo injected by JS -->
+                    </div>
+                    <h1 class="text-lg font-extrabold leading-snug">شركة مياه الشرب والصرف الصحي بالدقهلية</h1>
+                    <p class="text-xs text-sky-100 mt-1 font-medium">منطقة منية النصر - خدمة عملاء منية النصر</p>
+                    <span class="inline-block mt-2 bg-gold-500/20 text-gold-400 border border-gold-400/40 px-3 py-0.5 rounded-full text-xs font-extrabold">
+                        نظام قسم المخالفات
+                    </span>
+                </div>
+
+                <!-- Login Form -->
+                <form onsubmit="handleUnifiedLogin(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">اختر نوع الحساب (اختياري للمساعدة)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="quickFillRole('user')" id="btn-role-user" class="py-2 px-3 rounded-xl border-2 border-water-600 bg-sky-50 text-water-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-file-signature"></i>
+                                مسئول المخالفات
+                            </button>
+                            <button type="button" onclick="quickFillRole('admin')" id="btn-role-admin" class="py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-water-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-user-shield"></i>
+                                مدير مركز الخدمة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">اسم المستخدم</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-slate-400"></i>
+                            <input type="text" id="login-username" required placeholder="أدخل اسم المستخدم" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none text-sm font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-slate-400"></i>
+                            <input type="password" id="login-password" required placeholder="أدخل كلمة المرور" class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none text-sm font-bold">
+                        </div>
+                    </div>
+
+                    <p id="unified-login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200 text-center">
+                        اسم المستخدم أو كلمة المرور غير صحيحة!
+                    </p>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-water-700 to-water-600 hover:from-water-800 hover:to-water-700 text-white font-extrabold shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        دخول إلى النظام
+                    </button>
+
+                    <div class="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center space-y-1">
+                        <div>مسئول المخالفات: <span class="font-bold text-slate-800">user</span> / <span class="font-bold text-slate-800">1234</span></div>
+                        <div>مدير مركز خدمة العملاء: <span class="font-bold text-slate-800">admin</span> / <span class="font-bold text-slate-800">1234</span></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer class="text-center text-sky-100/80 text-xs py-3 px-4 border-t border-white/10 designer-credit print:hidden">
+            مصمم الموقع الأستاذ عبدالله العدوي - الموظف بشركة مياه الشرب والصرف الصحي بالدقهلية منطقة منية النصر
+        </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- AUTHENTICATED APP SHELL (Header + Pages + Footer)                   -->
+    <!-- =================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+        <!-- Main Header -->
+        <header class="bg-gradient-to-l from-water-800 via-water-700 to-cyan-700 text-white shadow-lg no-print sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <!-- Company Logo & Title -->
+                    <div class="flex items-center gap-3.5">
+                        <div class="bg-white p-1 rounded-2xl shadow-md flex-shrink-0 w-14 h-14 flex items-center justify-center border-2 border-gold-500 company-logo-container overflow-hidden">
+                            <!-- Dynamic logo injected by JS -->
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-extrabold leading-tight">شركة مياه الشرب والصرف الصحي بالدقهلية</h1>
+                            <p class="text-xs text-sky-100 font-medium mt-0.5">
+                                <i class="fa-solid fa-location-dot text-gold-400 ml-1"></i>
+                                منطقة منية النصر - خدمة عملاء منية النصر | <span class="text-gold-400 font-bold" id="current-role-label">قسم المخالفات</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- User Info & Logout -->
+                    <div class="flex items-center gap-3">
+                        <div class="hidden md:flex items-center gap-2 bg-water-900/40 px-3 py-1.5 rounded-xl border border-white/15 text-xs font-bold">
+                            <i class="fa-solid fa-circle-user text-gold-400 text-base"></i>
+                            <span id="logged-user-display">المستخدم</span>
+                        </div>
+                        <button onclick="logoutApp()" class="px-4 py-2 rounded-xl bg-red-600/90 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>تسجيل خروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 no-print">
+
+            <!-- =============================================================== -->
+            <!-- PAGE 1: VIOLATIONS OFFICER VIEW (صفحة مسئول المخالفات)         -->
+            <!-- =============================================================== -->
+            <section id="officer-view" class="hidden fade-in">
+                
+                <!-- STEP 1: SECTION SELECTION MENU (ONLY VISIBLE INITIALLY) -->
+                <div id="officer-menu" class="py-6 fade-in">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-extrabold text-water-900 mb-2">اختر قسم المخالفة</h2>
+                        <p class="text-sm text-slate-500 font-medium">اضغط على القسم المطلوب لإظهار نموذج البيانات والحسابات الخاصة به</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                        <!-- Water Violation Card -->
+                        <button onclick="openViolationSection('water')" class="bg-white p-8 rounded-3xl shadow-md hover:shadow-xl border-2 border-transparent hover:border-water-600 transition-all text-center group flex flex-col items-center gap-4">
+                            <div class="w-20 h-20 rounded-2xl bg-sky-100 text-water-600 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform shadow-sm">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold text-water-900 mb-1">مخالفة مياه</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">التعدي على شبكة مياه الشرب والتلفيات وإهدار المياه ومقابل التصالح 10%</p>
+                            </div>
+                            <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-water-600 bg-sky-50 px-4 py-1.5 rounded-full">
+                                فتح النموذج <i class="fa-solid fa-arrow-left"></i>
+                            </span>
+                        </button>
+
+                        <!-- Sewage Violation Card -->
+                        <button onclick="openViolationSection('sewage')" class="bg-white p-8 rounded-3xl shadow-md hover:shadow-xl border-2 border-transparent hover:border-teal-600 transition-all text-center group flex flex-col items-center gap-4">
+                            <div class="w-20 h-20 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform shadow-sm">
+                                <i class="fa-solid fa-water"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold text-teal-900 mb-1">مخالفة صرف صحي</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">التعدي على شبكة الصرف الصحي والتلفيات وإهدار المياه ومقابل التصالح 10%</p>
+                            </div>
+                            <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 bg-teal-50 px-4 py-1.5 rounded-full">
+                                فتح النموذج <i class="fa-solid fa-arrow-left"></i>
+                            </span>
+                        </button>
+
+                        <!-- Contract Terms Violation Card -->
+                        <button onclick="openViolationSection('contract')" class="bg-white p-8 rounded-3xl shadow-md hover:shadow-xl border-2 border-transparent hover:border-amber-500 transition-all text-center group flex flex-col items-center gap-4">
+                            <div class="w-20 h-20 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-4xl group-hover:scale-110 transition-transform shadow-sm">
+                                <i class="fa-solid fa-file-contract"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold text-amber-900 mb-1">مخالفة شروط تعاقد</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">غرامات التعاقد وتأمين الاستهلاك وربط الشبكات والضريبة المقررة 14%</p>
+                            </div>
+                            <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700 bg-amber-50 px-4 py-1.5 rounded-full">
+                                فتح النموذج <i class="fa-solid fa-arrow-left"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: ACTIVE VIOLATION WORKSPACE (HIDDEN INITIALLY) -->
+                <div id="officer-workspace" class="hidden fade-in">
+                    <!-- Back to Menu Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <button onclick="backToOfficerMenu()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-water-800 border border-slate-300 font-extrabold text-sm shadow-sm transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            العودة لاختيار قسم آخر
+                        </button>
+                        <div id="active-section-badge" class="px-4 py-1.5 rounded-full bg-water-100 text-water-800 font-extrabold text-sm">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Shared Customer / Report Info Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+                        <h3 class="text-sm font-extrabold text-water-800 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-water-600"></i>
+                            البيانات الأساسية للعميل والمحضر
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل / المخالف *</label>
+                                <input type="text" id="cust-name" placeholder="أدخل الاسم بالكامل" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">العنوان</label>
+                                <input type="text" id="cust-address" placeholder="منية النصر - ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">رقم الحساب / العداد</label>
+                                <input type="text" id="cust-account" placeholder="رقم الاشتراك أو العداد" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">رقم المحضر</label>
+                                <input type="text" id="report-number" placeholder="مثال: 2026/105" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                                <input type="date" id="report-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم مسئول المخالفة</label>
+                                <input type="text" id="officer-name" placeholder="اسم محرر المحضر" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات إضافية</label>
+                                <input type="text" id="report-notes" placeholder="أي تفاصيل إضافية..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 text-sm outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FORM 1: WATER VIOLATION -->
+                    <div id="form-water" class="violation-form hidden bg-white rounded-2xl shadow-md border-t-4 border-water-600 p-6 fade-in">
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                            <h3 class="text-lg font-extrabold text-water-800 flex items-center gap-2">
+                                <i class="fa-solid fa-droplet text-water-600"></i>
+                                بيانات مخالفة مياه
+                            </h3>
+                            <button onclick="resetForm('water')" class="text-xs text-slate-500 hover:text-red-600 font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-right"></i> تفريغ الخانات
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">مخالفة التعدي على شبكة مياه (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="w-encroachment" oninput="calculateWater()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold text-water-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">قيمة التلفيات وتكاليف الإصلاح وإعادة الشئ لأصله (ج.م)</label>
+                                <select id="w-damages" onchange="calculateWater()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold text-slate-800 bg-white">
+                                    <option value="0">0</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="150">150</option>
+                                    <option value="200">200</option>
+                                    <option value="250">250</option>
+                                    <option value="300">300</option>
+                                    <option value="350">350</option>
+                                    <option value="400">400</option>
+                                    <option value="450">450</option>
+                                    <option value="500">500</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">إهدار مياه (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="w-waste" oninput="calculateWater()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold text-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">قيمة المياه المستخدمة في الإنشاءات (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="w-construction" oninput="calculateWater()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold text-slate-800">
+                            </div>
+                            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 bg-sky-50/70 p-4 rounded-xl border border-sky-100">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">المدة (عدد شهور)</label>
+                                    <input type="number" min="0" step="1" id="w-months" placeholder="مثال: 6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold bg-white">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">استهلاك المياه قبل اكتشاف المخالفة (ج.م)</label>
+                                    <input type="number" min="0" step="0.01" id="w-consumption" oninput="calculateWater()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none font-bold bg-white">
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-bold text-water-800 mb-1.5">نسبة 10% من قيمة التعدي كمقابل تصالح</label>
+                                <input type="text" id="w-reconciliation" readonly value="0.00" class="w-full px-4 py-2.5 rounded-xl border border-sky-200 bg-sky-50 font-extrabold text-water-700 outline-none cursor-not-allowed">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gradient-to-l from-water-800 to-water-700 text-white rounded-2xl p-5 shadow-inner">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-base font-bold text-sky-100">إجمالي قيمة المخالفة</span>
+                                <span class="text-3xl font-extrabold text-gold-400"><span id="w-total">0.00</span> <span class="text-base text-white">جنيهاً مصرياً</span></span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-white/20 text-sm font-bold text-sky-50">
+                                <span id="w-tafqeet">صفر جنيهاً لا غير</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FORM 2: SEWAGE VIOLATION -->
+                    <div id="form-sewage" class="violation-form hidden bg-white rounded-2xl shadow-md border-t-4 border-teal-600 p-6 fade-in">
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                            <h3 class="text-lg font-extrabold text-teal-800 flex items-center gap-2">
+                                <i class="fa-solid fa-water text-teal-600"></i>
+                                بيانات مخالفة صرف صحي
+                            </h3>
+                            <button onclick="resetForm('sewage')" class="text-xs text-slate-500 hover:text-red-600 font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-right"></i> تفريغ الخانات
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">مخالفة التعدي على شبكة صرف صحي (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="s-encroachment" oninput="calculateSewage()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold text-teal-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">قيمة التلفيات وتكاليف الإصلاح وإعادة الشئ لأصله (ج.م)</label>
+                                <select id="s-damages" onchange="calculateSewage()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold text-slate-800 bg-white">
+                                    <option value="0">0</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="150">150</option>
+                                    <option value="200">200</option>
+                                    <option value="250">250</option>
+                                    <option value="300">300</option>
+                                    <option value="350">350</option>
+                                    <option value="400">400</option>
+                                    <option value="450">450</option>
+                                    <option value="500">500</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">إهدار مياه (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="s-waste" oninput="calculateSewage()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold text-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">قيمة المياه المستخدمة في الإنشاءات (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="s-construction" oninput="calculateSewage()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold text-slate-800">
+                            </div>
+                            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 bg-teal-50/70 p-4 rounded-xl border border-teal-100">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">المدة (عدد شهور)</label>
+                                    <input type="number" min="0" step="1" id="s-months" placeholder="مثال: 6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold bg-white">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">استهلاك المياه قبل اكتشاف المخالفة (ج.م)</label>
+                                    <input type="number" min="0" step="0.01" id="s-consumption" oninput="calculateSewage()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none font-bold bg-white">
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-bold text-teal-800 mb-1.5">نسبة 10% من قيمة التعدي كمقابل تصالح</label>
+                                <input type="text" id="s-reconciliation" readonly value="0.00" class="w-full px-4 py-2.5 rounded-xl border border-teal-200 bg-teal-50 font-extrabold text-teal-700 outline-none cursor-not-allowed">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gradient-to-l from-teal-800 to-teal-700 text-white rounded-2xl p-5 shadow-inner">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-base font-bold text-teal-100">إجمالي قيمة المخالفة</span>
+                                <span class="text-3xl font-extrabold text-gold-400"><span id="s-total">0.00</span> <span class="text-base text-white">جنيهاً مصرياً</span></span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-white/20 text-sm font-bold text-teal-50">
+                                <span id="s-tafqeet">صفر جنيهاً لا غير</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FORM 3: CONTRACT TERMS VIOLATION -->
+                    <div id="form-contract" class="violation-form hidden bg-white rounded-2xl shadow-md border-t-4 border-amber-500 p-6 fade-in">
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                            <h3 class="text-lg font-extrabold text-amber-800 flex items-center gap-2">
+                                <i class="fa-solid fa-file-contract text-amber-600"></i>
+                                بيانات مخالفة شروط تعاقد
+                            </h3>
+                            <button onclick="resetForm('contract')" class="text-xs text-slate-500 hover:text-red-600 font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-right"></i> تفريغ الخانات
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">غرامة مخالفة شروط التعاقد (ج.م)</label>
+                                <input type="number" min="0" step="0.01" id="c-fine" oninput="calculateContract()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none font-bold text-amber-900">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/50 p-3.5 rounded-xl border border-amber-100">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">قيمة تأمين استهلاك</label>
+                                    <select id="c-insurance-type" onchange="calculateContract()" class="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none text-sm font-bold bg-white">
+                                        <option value="مياه">مياه</option>
+                                        <option value="صرف صحي">صرف صحي</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">القيمة (ج.م)</label>
+                                    <input type="number" min="0" step="0.01" id="c-insurance" oninput="calculateContract()" placeholder="0.00" class="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none text-sm font-bold bg-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/50 p-3.5 rounded-xl border border-amber-100">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">ربط الشبكات (فروق)</label>
+                                    <select id="c-network-type" onchange="calculateContract()" class="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none text-sm font-bold bg-white">
+                                        <option value="مياه">مياه</option>
+                                        <option value="صرف صحي">صرف صحي</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">القيمة (ج.م)</label>
+                                    <input type="number" min="0" step="0.01" id="c-network" oninput="calculateContract()" placeholder="0.00" class="w-full px-3 py-2 rounded-lg border border-slate-300 outline-none text-sm font-bold bg-white">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-amber-800 mb-1.5">الضريبة المقررة 14%</label>
+                                <input type="text" id="c-tax" readonly value="0.00" class="w-full px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 font-extrabold text-amber-800 outline-none cursor-not-allowed">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">قيمة المياه المستخدمة في الإنشاءات (فروق عن مالم يتم سداده من قبل)</label>
+                                <input type="number" min="0" step="0.01" id="c-construction" oninput="calculateContract()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none font-bold text-slate-800">
+                            </div>
+
+                            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">المدة (عدد شهور)</label>
+                                    <input type="number" min="0" step="1" id="c-months" placeholder="مثال: 6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 outline-none font-bold bg-white">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-sm font-bold text-slate-700 mb-1.5">استهلاك المياه قبل اكتشاف المخالفة (فرق التعريفة) (ج.م)</label>
+                                    <input type="number" min="0" step="0.01" id="c-consumption" oninput="calculateContract()" placeholder="0.00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 outline-none font-bold bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gradient-to-l from-amber-800 to-amber-700 text-white rounded-2xl p-5 shadow-inner">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-base font-bold text-amber-100">إجمالي قيمة المخالفة</span>
+                                <span class="text-3xl font-extrabold text-gold-400"><span id="c-total">0.00</span> <span class="text-base text-white">جنيهاً مصرياً</span></span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-white/20 text-sm font-bold text-amber-50">
+                                <span id="c-tafqeet">صفر جنيهاً لا غير</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons Bar -->
+                    <div class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-center sm:justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="openPreviewFromForm()" class="px-5 py-2.5 rounded-xl bg-water-600 hover:bg-water-700 text-white font-bold text-sm shadow transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-eye"></i> معاينة الطباعة
+                            </button>
+                            <button onclick="printFromForm()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm shadow transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i> طباعة مباشرة
+                            </button>
+                            <button onclick="exportPdfFromForm()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+                            </button>
+                        </div>
+
+                        <button onclick="forwardToManager()" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> تحويل لمدير مركز خدمة العملاء
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- PAGE 2: CUSTOMER SERVICE MANAGER VIEW (لوحة مدير المركز)        -->
+            <!-- =============================================================== -->
+            <section id="manager-view" class="hidden space-y-6 fade-in">
+                
+                <!-- LOGO SETTINGS CARD (EXCLUSIVE TO MANAGER) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="text-base font-extrabold text-water-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-image text-water-600"></i>
+                        إعدادات الشعار (اللوجو)
+                    </h3>
+                    <div class="flex flex-col sm:flex-row items-center gap-5">
+                        <div class="w-24 h-24 rounded-2xl border-2 border-water-600 p-1.5 bg-slate-50 flex items-center justify-center flex-shrink-0 company-logo-container overflow-hidden shadow-inner">
+                            <!-- Dynamic logo injected by JS -->
+                        </div>
+                        <div class="flex-grow space-y-2 text-center sm:text-right">
+                            <p class="text-xs text-slate-600 font-medium">
+                                يمكنك رفع صورة شعار الشركة من جهازك ليتم تحديثها تلقائياً في صفحة الدخول والشريط العلوي ومعاينة الطباعة وملفات الـ PDF.
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+                                <label class="cursor-pointer px-4 py-2 rounded-xl bg-water-600 hover:bg-water-700 text-white text-xs font-bold shadow transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>رفع شعار جديد</span>
+                                    <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                </label>
+                                <button onclick="resetCompanyLogo()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>استعادة اللوجو الافتراضي</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500">إجمالي المحاضر</span>
+                        <div class="text-2xl font-extrabold text-water-800 mt-1" id="stat-total">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 bg-amber-50/30">
+                        <span class="text-xs font-bold text-amber-700">قيد المراجعة</span>
+                        <div class="text-2xl font-extrabold text-amber-600 mt-1" id="stat-pending">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 bg-emerald-50/30">
+                        <span class="text-xs font-bold text-emerald-700">معتمد</span>
+                        <div class="text-2xl font-extrabold text-emerald-600 mt-1" id="stat-approved">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500">إجمالي المبالغ المعتمدة</span>
+                        <div class="text-xl font-extrabold text-teal-700 mt-1"><span id="stat-amount">0.00</span> ج.م</div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3 text-slate-400"></i>
+                        <input type="text" id="manager-search" oninput="renderManagerTable()" placeholder="بحث باسم المخالف، رقم الحساب، أو رقم المحضر..." class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-water-500 outline-none text-sm">
+                    </div>
+                    <select id="manager-filter-type" onchange="renderManagerTable()" class="px-4 py-2 rounded-xl border border-slate-300 outline-none text-sm font-bold bg-white">
+                        <option value="all">كل أنواع المخالفات</option>
+                        <option value="water">مخالفة مياه</option>
+                        <option value="sewage">مخالفة صرف صحي</option>
+                        <option value="contract">مخالفة شروط تعاقد</option>
+                    </select>
+                    <select id="manager-filter-status" onchange="renderManagerTable()" class="px-4 py-2 rounded-xl border border-slate-300 outline-none text-sm font-bold bg-white">
+                        <option value="all">كل الحالات</option>
+                        <option value="pending">قيد المراجعة</option>
+                        <option value="approved">معتمد</option>
+                        <option value="rejected">مرفوض / لإعادة الفحص</option>
+                    </select>
+                </div>
+
+                <!-- Reports Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 text-slate-600 font-extrabold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3.5">رقم المحضر</th>
+                                    <th class="p-3.5">اسم المخالف</th>
+                                    <th class="p-3.5">النوع</th>
+                                    <th class="p-3.5">الإجمالي (ج.م)</th>
+                                    <th class="p-3.5">التاريخ</th>
+                                    <th class="p-3.5">الحالة</th>
+                                    <th class="p-3.5 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manager-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="manager-empty" class="hidden p-10 text-center text-slate-400">
+                        <i class="fa-solid fa-folder-open text-4xl mb-2"></i>
+                        <p class="font-bold">لا توجد محاضر مطابقة للعرض حالياً</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Main Footer -->
+        <footer class="bg-slate-800 text-slate-300 py-3.5 px-4 text-center text-xs mt-auto border-t-4 border-gold-500 no-print designer-credit print:hidden">
+            <p class="font-bold text-white mb-0.5">شركة مياه الشرب والصرف الصحي بالدقهلية - منطقة منية النصر (خدمة عملاء منية النصر)</p>
+            <p class="text-slate-400">مصمم الموقع الأستاذ عبدالله العدوي - الموظف بشركة مياه الشرب والصرف الصحي بالدقهلية منطقة منية النصر</p>
+        </footer>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PRINT PREVIEW MODAL                                                 -->
+    <!-- =================================================================== -->
+    <div id="preview-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden flex-col overflow-y-auto p-2 sm:p-6">
+        <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto">
+            <div class="bg-water-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+                <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-file-lines text-gold-400"></i>
+                    معاينة الطباعة الرسمية (A4)
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-water-600 hover:bg-water-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> طباعة
+                    </button>
+                    <button onclick="exportCurrentPreviewPdf()" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i> تحميل PDF
+                    </button>
+                    <button onclick="closePreview()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold">
+                        <i class="fa-solid fa-xmark"></i> إغلاق
+                    </button>
+                </div>
+            </div>
+            <div class="bg-slate-200 p-2 sm:p-6 overflow-y-auto max-h-[85vh]">
+                <div id="print-area" class="a4-paper rounded-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MANAGER REVIEW NOTE MODAL                                           -->
+    <!-- =================================================================== -->
+    <div id="review-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-water-800 text-white px-5 py-3.5 font-extrabold flex items-center justify-between">
+                <span>مراجعة المحضر واعتماده</span>
+                <button onclick="closeReviewModal()" class="text-white/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="review-report-id">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">قرار مدير المركز</label>
+                    <select id="review-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm outline-none bg-white">
+                        <option value="approved">معتمد</option>
+                        <option value="rejected">مرفوض / لإعادة الفحص</option>
+                        <option value="pending">قيد المراجعة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">ملاحظات المدير</label>
+                    <textarea id="review-note" rows="3" placeholder="اكتب أي توجيهات أو ملاحظات..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeReviewModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+                    <button onclick="saveReview()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">حفظ القرار</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // CONSTANTS & DEFAULT LOGO
+        // =====================================================================
+        const STORAGE_KEY = 'dakahlia_violations_reports_v2';
+        const LOGO_STORAGE_KEY = 'dakahlia_custom_logo_v1';
+        let activeType = null; // null | 'water' | 'sewage' | 'contract'
+
+        const DEFAULT_LOGO_SVG = `
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="56" fill="#f8fafc" stroke="#0c4a6e" stroke-width="2.5"/>
+                <path d="M60 12 C28 12 10 38 10 60 C10 88 32 108 60 108 C48 92 48 72 60 56 C70 42 70 25 60 12 Z" fill="#0284c7"/>
+                <path d="M35 30 Q22 50 32 75" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M60 12 C88 12 110 34 110 60 C110 86 88 108 60 108 C72 95 76 75 68 58 C62 44 68 25 60 12 Z" fill="#eab308"/>
+                <path d="M65 25 C85 25 96 42 96 60 C96 78 85 95 65 95 C72 80 74 62 68 48 C64 38 66 30 65 25 Z" fill="#ffffff"/>
+                <path d="M68 30 A30 30 0 0 1 92 60 A30 30 0 0 1 68 90" fill="none" stroke="#1e40af" stroke-width="5" stroke-dasharray="10 6"/>
+                <path d="M78 82 Q76 60 80 42" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M78 72 Q70 68 72 62 Q78 66 78 72 Z" fill="#16a34a"/>
+                <path d="M79 62 Q86 58 85 52 Q79 56 79 62 Z" fill="#16a34a"/>
+                <path d="M79 53 Q72 49 74 44 Q79 47 79 53 Z" fill="#16a34a"/>
+            </svg>
+        `;
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('report-date').valueAsDate = new Date();
+            applyCompanyLogo();
+            calculateWater();
+            calculateSewage();
+            calculateContract();
+        });
+
+        // =====================================================================
+        // DYNAMIC LOGO MANAGEMENT (MANAGER ONLY)
+        // =====================================================================
+        function getLogoHTML() {
+            const customLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            if (customLogo) {
+                return `<img src="${customLogo}" alt="شعار الشركة" class="w-full h-full object-contain rounded-xl">`;
+            }
+            return DEFAULT_LOGO_SVG;
+        }
+
+        function applyCompanyLogo() {
+            const html = getLogoHTML();
+            document.querySelectorAll('.company-logo-container').forEach(el => {
+                el.innerHTML = html;
+            });
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('يرجى اختيار ملف صورة صالح (PNG / JPG)', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, e.target.result);
+                    applyCompanyLogo();
+                    showToast('تم تحديث شعار الشركة وحفظه بنجاح', 'success');
+                } catch {
+                    showToast('حجم الصورة كبير جداً، يرجى اختيار صورة أصغر', 'error');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetCompanyLogo() {
+            localStorage.removeItem(LOGO_STORAGE_KEY);
+            document.getElementById('logo-file-input').value = '';
+            applyCompanyLogo();
+            showToast('تم استعادة اللوجو الافتراضي بنجاح', 'info');
+        }
+
+        // =====================================================================
+        // UNIFIED AUTHENTICATION
+        // =====================================================================
+        function quickFillRole(role) {
+            const btnUser = document.getElementById('btn-role-user');
+            const btnAdmin = document.getElementById('btn-role-admin');
+            document.getElementById('login-username').value = role;
+            if (role === 'user') {
+                btnUser.className = 'py-2 px-3 rounded-xl border-2 border-water-600 bg-sky-50 text-water-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+                btnAdmin.className = 'py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-water-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+            } else {
+                btnAdmin.className = 'py-2 px-3 rounded-xl border-2 border-water-600 bg-sky-50 text-water-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+                btnUser.className = 'py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-water-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+            }
+        }
+
+        function handleUnifiedLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            const err = document.getElementById('unified-login-error');
+
+            if (u === 'user' && p === '1234') {
+                err.classList.add('hidden');
+                enterApp('officer', 'مسئول المخالفات');
+            } else if (u === 'admin' && p === '1234') {
+                err.classList.add('hidden');
+                enterApp('manager', 'مدير مركز خدمة العملاء');
+            } else {
+                err.classList.remove('hidden');
+            }
+        }
+
+        function enterApp(role, label) {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('logged-user-display').textContent = label;
+            document.getElementById('current-role-label').textContent = label;
+
+            if (role === 'officer') {
+                document.getElementById('officer-view').classList.remove('hidden');
+                document.getElementById('manager-view').classList.add('hidden');
+                backToOfficerMenu(); // Always hide forms initially
+            } else {
+                document.getElementById('officer-view').classList.add('hidden');
+                document.getElementById('manager-view').classList.remove('hidden');
+                renderManagerTable();
+            }
+            applyCompanyLogo();
+            showToast('مرحباً بك، تم تسجيل الدخول كـ ' + label, 'success');
+        }
+
+        function logoutApp() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            document.getElementById('unified-login-error').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // OFFICER SECTION NAVIGATION (HIDE FORMS INITIALLY)
+        // =====================================================================
+        function openViolationSection(type) {
+            activeType = type;
+            document.getElementById('officer-menu').classList.add('hidden');
+            document.getElementById('officer-workspace').classList.remove('hidden');
+
+            document.querySelectorAll('.violation-form').forEach(el => el.classList.add('hidden'));
+            document.getElementById('form-' + type).classList.remove('hidden');
+
+            const badge = document.getElementById('active-section-badge');
+            if (type === 'water') {
+                badge.textContent = 'قسم: مخالفة مياه';
+                badge.className = 'px-4 py-1.5 rounded-full bg-sky-100 text-water-800 font-extrabold text-sm';
+            } else if (type === 'sewage') {
+                badge.textContent = 'قسم: مخالفة صرف صحي';
+                badge.className = 'px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 font-extrabold text-sm';
+            } else {
+                badge.textContent = 'قسم: مخالفة شروط تعاقد';
+                badge.className = 'px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-sm';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToOfficerMenu() {
+            activeType = null;
+            document.getElementById('officer-workspace').classList.add('hidden');
+            document.getElementById('officer-menu').classList.remove('hidden');
+            document.querySelectorAll('.violation-form').forEach(el => el.classList.add('hidden'));
+        }
+
+        // =====================================================================
+        // ARABIC TAFQEET
+        // =====================================================================
+        function tafqeetArabic(number) {
+            number = parseFloat(number);
+            if (isNaN(number) || number === 0) return 'صفر جنيهاً لا غير';
+
+            const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+            const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+            const hundreds = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+
+            function convertGroup(n) {
+                if (n === 0) return '';
+                let str = '';
+                const h = Math.floor(n / 100);
+                const rem = n % 100;
+                if (h > 0) str += hundreds[h];
+                if (rem > 0) {
+                    if (str !== '') str += ' و';
+                    if (rem < 20) str += ones[rem];
+                    else {
+                        const o = rem % 10;
+                        const t = Math.floor(rem / 10);
+                        if (o > 0) str += ones[o] + ' و';
+                        str += tens[t];
+                    }
+                }
+                return str;
+            }
+
+            const intPart = Math.floor(number);
+            const fracPart = Math.round((number - intPart) * 100);
+
+            let parts = [];
+            const millions = Math.floor(intPart / 1000000);
+            const thousands = Math.floor((intPart % 1000000) / 1000);
+            const rest = intPart % 1000;
+
+            if (millions > 0) {
+                if (millions === 1) parts.push('مليون');
+                else if (millions === 2) parts.push('مليونان');
+                else if (millions >= 3 && millions <= 10) parts.push(convertGroup(millions) + ' ملايين');
+                else parts.push(convertGroup(millions) + ' مليوناً');
+            }
+            if (thousands > 0) {
+                if (thousands === 1) parts.push('ألف');
+                else if (thousands === 2) parts.push('ألفان');
+                else if (thousands >= 3 && thousands <= 10) parts.push(convertGroup(thousands) + ' آلاف');
+                else parts.push(convertGroup(thousands) + ' ألفاً');
+            }
+            if (rest > 0) parts.push(convertGroup(rest));
+
+            let result = parts.join(' و');
+            if (intPart > 0) result += ' جنيهاً';
+            if (fracPart > 0) {
+                if (result !== '') result += ' و';
+                result += convertGroup(fracPart) + ' قرشاً';
+            }
+            return 'فقط ' + result + ' لا غير';
+        }
+
+        // =====================================================================
+        // CALCULATIONS
+        // =====================================================================
+        function val(id) {
+            const n = parseFloat(document.getElementById(id).value);
+            return isNaN(n) || n < 0 ? 0 : n;
+        }
+
+        function calculateWater() {
+            const enc = val('w-encroachment');
+            const dmg = val('w-damages');
+            const wst = val('w-waste');
+            const con = val('w-construction');
+            const cns = val('w-consumption');
+            const rec = enc * 0.10;
+            const tot = enc + dmg + wst + con + cns + rec;
+            document.getElementById('w-reconciliation').value = rec.toFixed(2);
+            document.getElementById('w-total').textContent = tot.toFixed(2);
+            document.getElementById('w-tafqeet').textContent = tafqeetArabic(tot);
+        }
+
+        function calculateSewage() {
+            const enc = val('s-encroachment');
+            const dmg = val('s-damages');
+            const wst = val('s-waste');
+            const con = val('s-construction');
+            const cns = val('s-consumption');
+            const rec = enc * 0.10;
+            const tot = enc + dmg + wst + con + cns + rec;
+            document.getElementById('s-reconciliation').value = rec.toFixed(2);
+            document.getElementById('s-total').textContent = tot.toFixed(2);
+            document.getElementById('s-tafqeet').textContent = tafqeetArabic(tot);
+        }
+
+        function calculateContract() {
+            const fine = val('c-fine');
+            const ins = val('c-insurance');
+            const net = val('c-network');
+            const tax = net * 0.14;
+            const con = val('c-construction');
+            const cns = val('c-consumption');
+            const tot = fine + ins + net + tax + con + cns;
+            document.getElementById('c-tax').value = tax.toFixed(2);
+            document.getElementById('c-total').textContent = tot.toFixed(2);
+            document.getElementById('c-tafqeet').textContent = tafqeetArabic(tot);
+        }
+
+        function resetForm(type) {
+            const container = document.getElementById('form-' + type);
+            container.querySelectorAll('input').forEach(inp => {
+                if (!inp.readOnly) inp.value = '';
+            });
+            container.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+            if (type === 'water') calculateWater();
+            if (type === 'sewage') calculateSewage();
+            if (type === 'contract') calculateContract();
+            showToast('تم تفريغ خانات النموذج', 'info');
+        }
+
+        // =====================================================================
+        // REPORT COLLECTION & PRINT HTML
+        // =====================================================================
+        function collectCurrentReport() {
+            const custName = document.getElementById('cust-name').value.trim() || 'غير محدد';
+            const base = {
+                id: 'RPT-' + Date.now(),
+                type: activeType,
+                typeLabel: activeType === 'water' ? 'مخالفة مياه' : activeType === 'sewage' ? 'مخالفة صرف صحي' : 'مخالفة شروط تعاقد',
+                custName,
+                custAddress: document.getElementById('cust-address').value.trim() || 'منية النصر',
+                custAccount: document.getElementById('cust-account').value.trim() || '-',
+                reportNumber: document.getElementById('report-number').value.trim() || '-',
+                reportDate: document.getElementById('report-date').value || new Date().toISOString().split('T')[0],
+                officerName: document.getElementById('officer-name').value.trim() || '-',
+                notes: document.getElementById('report-notes').value.trim() || '',
+                status: 'pending',
+                managerNote: '',
+                items: [],
+                total: 0,
+                tafqeet: ''
+            };
+
+            if (activeType === 'water') {
+                const enc = val('w-encroachment'), dmg = val('w-damages'), wst = val('w-waste'), con = val('w-construction'), cns = val('w-consumption');
+                const mth = document.getElementById('w-months').value || '.....';
+                const rec = enc * 0.10;
+                const tot = enc + dmg + wst + con + cns + rec;
+                base.items = [
+                    { label: 'مخالفة التعدي على شبكة مياه', value: enc },
+                    { label: 'قيمة التلفيات وتكاليف الإصلاح وإعادة الشئ لأصله', value: dmg },
+                    { label: 'إهدار مياه', value: wst },
+                    { label: 'قيمة المياه المستخدمة في الإنشاءات', value: con },
+                    { label: `استهلاك المياه قبل اكتشاف المخالفة لمدة (${mth}) شهر`, value: cns },
+                    { label: 'نسبة 10% من قيمة التعدي كمقابل تصالح', value: rec },
+                ];
+                base.total = tot;
+                base.tafqeet = tafqeetArabic(tot);
+            } else if (activeType === 'sewage') {
+                const enc = val('s-encroachment'), dmg = val('s-damages'), wst = val('s-waste'), con = val('s-construction'), cns = val('s-consumption');
+                const mth = document.getElementById('s-months').value || '.....';
+                const rec = enc * 0.10;
+                const tot = enc + dmg + wst + con + cns + rec;
+                base.items = [
+                    { label: 'مخالفة التعدي على شبكة صرف صحي', value: enc },
+                    { label: 'قيمة التلفيات وتكاليف الإصلاح وإعادة الشئ لأصله', value: dmg },
+                    { label: 'إهدار مياه', value: wst },
+                    { label: 'قيمة المياه المستخدمة في الإنشاءات', value: con },
+                    { label: `استهلاك المياه قبل اكتشاف المخالفة لمدة (${mth}) شهر`, value: cns },
+                    { label: 'نسبة 10% من قيمة التعدي كمقابل تصالح', value: rec },
+                ];
+                base.total = tot;
+                base.tafqeet = tafqeetArabic(tot);
+            } else {
+                const fine = val('c-fine'), ins = val('c-insurance'), net = val('c-network'), con = val('c-construction'), cns = val('c-consumption');
+                const insType = document.getElementById('c-insurance-type').value;
+                const netType = document.getElementById('c-network-type').value;
+                const mth = document.getElementById('c-months').value || '.....';
+                const tax = net * 0.14;
+                const tot = fine + ins + net + tax + con + cns;
+                base.items = [
+                    { label: 'غرامة مخالفة شروط التعاقد', value: fine },
+                    { label: `قيمة تأمين استهلاك (${insType})`, value: ins },
+                    { label: `ربط الشبكات - فروق عن مالم يتم سداده من قبل (${netType})`, value: net },
+                    { label: 'الضريبة المقررة 14%', value: tax },
+                    { label: 'قيمة المياه المستخدمة في الإنشاءات (فروق عن مالم يتم سداده من قبل)', value: con },
+                    { label: `استهلاك المياه قبل اكتشاف المخالفة لمدة (${mth}) شهر (فرق التعريفة)`, value: cns },
+                ];
+                base.total = tot;
+                base.tafqeet = tafqeetArabic(tot);
+            }
+            return base;
+        }
+
+        function buildPrintHTML(report) {
+            const rows = report.items.map((item, idx) => `
+                <tr class="${idx % 2 === 0 ? 'bg-slate-50' : 'bg-white'}">
+                    <td class="border border-slate-300 px-3 py-2 text-center font-bold w-10">${idx + 1}</td>
+                    <td class="border border-slate-300 px-3 py-2 font-bold text-slate-800">${item.label}</td>
+                    <td class="border border-slate-300 px-3 py-2 text-center font-extrabold text-water-900 w-36">${Number(item.value).toFixed(2)} ج.م</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="flex flex-col justify-between min-h-[265mm] text-sm">
+                    <div>
+                        <div class="flex items-center justify-between border-b-2 border-water-800 pb-4 mb-5">
+                            <div class="text-right">
+                                <h1 class="text-lg font-extrabold text-water-900">شركة مياه الشرب والصرف الصحي بالدقهلية</h1>
+                                <p class="text-xs font-bold text-slate-600 mt-1">منطقة منية النصر - خدمة عملاء منية النصر</p>
+                                <p class="text-xs font-bold text-water-700 mt-0.5">قسم المخالفات</p>
+                            </div>
+                            <div class="w-20 h-20 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                                ${getLogoHTML()}
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-5">
+                            <span class="inline-block bg-water-800 text-white px-6 py-1.5 rounded-full font-extrabold text-base">
+                                محضر ${report.typeLabel}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-x-6 gap-y-2.5 bg-slate-50 border border-slate-300 rounded-lg p-4 mb-5 text-xs">
+                            <div><span class="font-extrabold text-slate-600">اسم العميل / المخالف:</span> <span class="font-bold text-slate-900">${report.custName}</span></div>
+                            <div><span class="font-extrabold text-slate-600">رقم المحضر:</span> <span class="font-bold text-slate-900">${report.reportNumber}</span></div>
+                            <div><span class="font-extrabold text-slate-600">العنوان:</span> <span class="font-bold text-slate-900">${report.custAddress}</span></div>
+                            <div><span class="font-extrabold text-slate-600">التاريخ:</span> <span class="font-bold text-slate-900">${report.reportDate}</span></div>
+                            <div><span class="font-extrabold text-slate-600">رقم الحساب / العداد:</span> <span class="font-bold text-slate-900">${report.custAccount}</span></div>
+                            <div><span class="font-extrabold text-slate-600">محرر المحضر:</span> <span class="font-bold text-slate-900">${report.officerName}</span></div>
+                            ${report.notes ? `<div class="col-span-2 pt-1 border-t border-slate-200"><span class="font-extrabold text-slate-600">ملاحظات:</span> <span class="font-bold">${report.notes}</span></div>` : ''}
+                        </div>
+
+                        <table class="w-full border-collapse border border-slate-300 mb-4 text-xs">
+                            <thead>
+                                <tr class="bg-water-700 text-white">
+                                    <th class="border border-slate-300 px-3 py-2 text-center">م</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-right">بيان البند</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">القيمة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows}
+                                <tr class="bg-water-100 border-t-2 border-water-800">
+                                    <td colspan="2" class="border border-slate-300 px-3 py-2.5 font-extrabold text-water-900 text-sm">إجمالي قيمة المخالفة</td>
+                                    <td class="border border-slate-300 px-3 py-2.5 text-center font-extrabold text-water-900 text-sm">${Number(report.total).toFixed(2)} ج.م</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="border border-water-600 bg-sky-50/70 rounded-lg p-3 text-xs font-extrabold text-water-900 mb-6">
+                            ${report.tafqeet}
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-4">
+                        <div class="flex justify-between items-center text-sm font-extrabold text-slate-900 px-6 mb-14">
+                            <div>مسئول المخالفة</div>
+                            <div>مدير مركز خدمة العملاء</div>
+                        </div>
+
+                        <div class="text-xs font-bold leading-relaxed text-slate-800 text-justify mb-2 px-2">
+                            وقد قامت اللجنة برفع الأمر للسيد المهندس / مدير عام المنطقة للتنبيه بما يلزم في هذا الشأن حفاظاً على المال العام وحماية الممتلكات العامة والخاصة.
+                        </div>
+                        <div class="text-xs font-extrabold text-slate-900 text-center mb-10">
+                            وهذا محضر من اللجنة بذلك
+                        </div>
+
+                        <div class="flex justify-between items-center text-sm font-extrabold text-slate-900 px-6 mb-8">
+                            <div>راجعة العضو القانوني</div>
+                            <div>رئيس اللجنة</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // PREVIEW / PRINT / PDF ACTIONS
+        // =====================================================================
+        function openPreviewWithReport(report) {
+            document.getElementById('print-area').innerHTML = buildPrintHTML(report);
+            const modal = document.getElementById('preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function openPreviewFromForm() { openPreviewWithReport(collectCurrentReport()); }
+        function closePreview() {
+            const modal = document.getElementById('preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function printFromForm() {
+            openPreviewFromForm();
+            setTimeout(() => window.print(), 300);
+        }
+        function exportPdfFromForm() {
+            openPreviewFromForm();
+            setTimeout(() => exportCurrentPreviewPdf(), 350);
+        }
+        function exportCurrentPreviewPdf() {
+            const element = document.getElementById('print-area');
+            const opt = {
+                margin: 5,
+                filename: 'محضر_مخالفة_' + Date.now() + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            showToast('جاري تجهيز وتحميل ملف PDF...', 'info');
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('تم تحميل ملف PDF بنجاح', 'success');
+            }).catch(() => {
+                showToast('يمكنك استخدام زر الطباعة وحفظ كـ PDF', 'error');
+            });
+        }
+
+        // =====================================================================
+        // STORAGE & MANAGER DASHBOARD
+        // =====================================================================
+        function getReports() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+            catch { return []; }
+        }
+        function saveReports(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+        function forwardToManager() {
+            const name = document.getElementById('cust-name').value.trim();
+            if (!name) {
+                showToast('يرجى إدخال اسم العميل / المخالف قبل تحويل المحضر', 'error');
+                document.getElementById('cust-name').focus();
+                return;
+            }
+            const list = getReports();
+            list.unshift(collectCurrentReport());
+            saveReports(list);
+            showToast('تم تحويل المحضر بنجاح إلى مدير مركز خدمة العملاء', 'success');
+        }
+
+        function renderManagerTable() {
+            const all = getReports();
+            const search = document.getElementById('manager-search').value.trim().toLowerCase();
+            const filterType = document.getElementById('manager-filter-type').value;
+            const filterStatus = document.getElementById('manager-filter-status').value;
+
+            document.getElementById('stat-total').textContent = all.length;
+            document.getElementById('stat-pending').textContent = all.filter(r => r.status === 'pending').length;
+            const approvedList = all.filter(r => r.status === 'approved');
+            document.getElementById('stat-approved').textContent = approvedList.length;
+            document.getElementById('stat-amount').textContent = approvedList.reduce((acc, r) => acc + Number(r.total || 0), 0).toFixed(2);
+
+            const filtered = all.filter(r => {
+                const matchSearch = !search ||
+                    (r.custName && r.custName.toLowerCase().includes(search)) ||
+                    (r.reportNumber && r.reportNumber.toLowerCase().includes(search)) ||
+                    (r.custAccount && r.custAccount.toLowerCase().includes(search));
+                const matchType = filterType === 'all' || r.type === filterType;
+                const matchStatus = filterStatus === 'all' || r.status === filterStatus;
+                return matchSearch && matchType && matchStatus;
+            });
+
+            const tbody = document.getElementById('manager-table-body');
+            const empty = document.getElementById('manager-empty');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            const statusMap = {
+                pending: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">قيد المراجعة</span>',
+                approved: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">معتمد</span>',
+                rejected: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">مرفوض</span>',
+            };
+
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-3.5 font-bold text-slate-700">${r.reportNumber}</td>
+                    <td class="p-3.5 font-extrabold text-water-900">
+                        ${r.custName}
+                        ${r.managerNote ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5"><i class="fa-solid fa-comment-dots ml-1"></i>${r.managerNote}</div>` : ''}
+                    </td>
+                    <td class="p-3.5 font-bold text-xs">${r.typeLabel}</td>
+                    <td class="p-3.5 font-extrabold text-teal-700">${Number(r.total).toFixed(2)}</td>
+                    <td class="p-3.5 text-xs text-slate-500">${r.reportDate}</td>
+                    <td class="p-3.5">${statusMap[r.status] || statusMap.pending}</td>
+                    <td class="p-3.5">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="previewSaved('${r.id}')" title="معاينة وطباعة" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-water-700"><i class="fa-solid fa-eye"></i></button>
+                            <button onclick="openReviewModal('${r.id}')" title="اعتماد / ملاحظات" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check-double"></i></button>
+                            <button onclick="deleteReport('${r.id}')" title="حذف" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function previewSaved(id) {
+            const r = getReports().find(item => item.id === id);
+            if (r) openPreviewWithReport(r);
+        }
+        function openReviewModal(id) {
+            const r = getReports().find(item => item.id === id);
+            if (!r) return;
+            document.getElementById('review-report-id').value = id;
+            document.getElementById('review-status').value = r.status;
+            document.getElementById('review-note').value = r.managerNote || '';
+            const modal = document.getElementById('review-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeReviewModal() {
+            const modal = document.getElementById('review-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function saveReview() {
+            const id = document.getElementById('review-report-id').value;
+            const list = getReports();
+            const idx = list.findIndex(r => r.id === id);
+            if (idx > -1) {
+                list[idx].status = document.getElementById('review-status').value;
+                list[idx].managerNote = document.getElementById('review-note').value.trim();
+                saveReports(list);
+                renderManagerTable();
+                showToast('تم حفظ قرار المدير بنجاح', 'success');
+            }
+            closeReviewModal();
+        }
+        function deleteReport(id) {
+            saveReports(getReports().filter(r => r.id !== id));
+            renderManagerTable();
+            showToast('تم حذف المحضر من القائمة', 'info');
+        }
+
+        // =====================================================================
+        // TOAST NOTIFICATIONS
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-water-700 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg font-bold text-sm flex items-center gap-2 fade-in`;
+            el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
